@@ -29,9 +29,12 @@ class KinematicResult {
 }
 
 double d1 = 0.107; //0.0;
-double a2 = 0.3; //0.0;
-double d4 = 0.32315; //0.0;
-double d6 = 0.085; //0.0;
+// double a2 = 0.3; //0.0;
+// double d4 = 0.32315; //0.0;
+// double d6 = 0.085; //0.0;
+double a2 = 0.165; //0.0;
+double d4 = 0.182; //0.0;
+double d6 = 0.108; // 0.086 + 0.022
 
 class LinkData {
   double alph;

@@ -110,4 +110,12 @@ flutter:
     - assets/link_5.glb
     - assets/link_6.glb
 
+    - assets/link_small/link_0.glb
+    - assets/link_small/link_1.glb
+    - assets/link_small/link_2.glb
+    - assets/link_small/link_3.glb
+    - assets/link_small/link_4.glb
+    - assets/link_small/link_5.glb
+    - assets/link_small/link_6.glb
+
     - .env

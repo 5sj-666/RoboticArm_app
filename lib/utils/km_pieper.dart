@@ -25,11 +25,11 @@ class KinematicResult {
 class KmPieper {
   // 以下是soliworks精确的参数，与实体机械臂对应
   static const double d1 = 0.107;
-  static const double a2 = 0.3;
-  static const double d4 = 0.32315;
-  // static const double d6 = 0.0825;
-  // static const double d6 = 0.063;
-  static const double d6 = 0.085;
+  static const double a2 = 0.165;
+  static const double d4 = 0.182;
+  // static const double d6 = 0.086 + 0.22;
+  // static const double d6 = 0;
+  static const double d6 = 0.108;
   // 以下是app模型的参数，暂时用来做测试
   // static const double d1 = 0.141;
   // static const double a2 = 0.3;

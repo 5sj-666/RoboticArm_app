@@ -17,22 +17,16 @@ import 'package:robotic_arm_app/cubit/motor_state_cubit.dart';
 import 'package:robotic_arm_app/cubit/ik_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:three_js_objects/three_js_objects.dart';
-// import 'package:three_js_controls/three_js_controls.dart';
 import 'package:three_js_transform_controls/three_js_transform_controls.dart';
-// import 'package:robotic_arm_app/utils/kinematics.dart';
-// import 'package:robotic_arm_app/utils/ik.dart';
-// import 'package:robotic_arm_app/utils/kinematics_grok.dart';
-// import 'package:robotic_arm_app/utils/km_chatgpt.dart';
-// import 'package:vector_math/vector_math_64.dart';
-// import 'package:robotic_arm_app/utils/km_simple.dart';
-
-// import 'package:robotic_arm_app/utils/km_simple_gemini.dart';
 import 'package:vector_math/vector_math_64.dart' as vector_math;
 import 'dart:typed_data';
 
 import 'package:robotic_arm_app/utils/km_pieper.dart';
-import 'package:robotic_arm_app/utils/km_pieper_user.dart';
-import 'package:robotic_arm_app/utils/RNEA.dart';
+// import 'package:robotic_arm_app/utils/km_pieper_user.dart';
+// import 'package:robotic_arm_app/utils/RNEA.dart';
+import 'package:robotic_arm_app/utils/RNEA_gemini.dart';
+
+final robotRNEA = PieperRobotRNEA();
 
 class SplineObj {
   final three.CatmullRomCurve3 curve;
@@ -66,10 +60,10 @@ class FlutterGameState extends State<ArmPage> {
   late three.Object3D zeroWrapper;
   List<three.Object3D> nodesHelpers = [];
   List<three.Vector3> nodesSpline = [
-    three.Vector3(0.2, 0.2, 0.2),
-    three.Vector3(0.3, 0.3, 0.3),
-    three.Vector3(0.4, 0.4, 0.4),
-    three.Vector3(0.5, 0.5, 0.5),
+    three.Vector3(0.1, 0.1, 0.1),
+    three.Vector3(0.1, 0.1, 0.2),
+    three.Vector3(0.1, 0.1, 0.3),
+    three.Vector3(0.1, 0.1, 0.4),
   ];
   late TransformControls nodeCtrol;
   // 线段
@@ -299,7 +293,7 @@ class FlutterGameState extends State<ArmPage> {
       0.1,
       30,
     );
-    threeJs.camera.position.setValues(2.5, 0.6, 0);
+    threeJs.camera.position.setValues(1.6, 0.5, 0);
     threeJs.scene = three.Scene();
     // init();
 
@@ -368,7 +362,7 @@ class FlutterGameState extends State<ArmPage> {
     zeroWrapper.position.y = 0;
     threeJs.scene.add(zeroWrapper);
     // var zero = await addGltfAsset('zero.glb', 'zero');
-    var zero = await addGltfAsset('base_link.glb', 'zero');
+    var zero = await addGltfAsset('link_0.glb', 'zero');
     // zeroWrapper.add(AxesHelper(0.2));
     // 世界坐标默认是y up，在此旋转改为z up
     zeroWrapper.rotation.x = -math.pi / 2;
@@ -394,13 +388,13 @@ class FlutterGameState extends State<ArmPage> {
 
     var threeWrapper = three.Object3D();
     threeWrapper.position.x = 0;
-    threeWrapper.position.y = 0.30;
+    threeWrapper.position.y = 0.165;
     threeJs.scene.add(threeWrapper);
     threeWrapper.add(AxesHelper(0.5));
     var threeGltf = await addGltfAsset('link_3.glb', 'three');
 
     var fourWrapper = three.Object3D();
-    fourWrapper.position.y = 0.32315;
+    fourWrapper.position.y = 0.182;
     fourWrapper.rotateX(-math.pi / 2);
     threeJs.scene.add(fourWrapper);
     fourWrapper.add(AxesHelper(0.1));
@@ -413,7 +407,9 @@ class FlutterGameState extends State<ArmPage> {
     var five = await addGltfAsset('link_5.glb', 'five');
 
     var sixWrapper = three.Object3D();
-    sixWrapper.position.y = 0.085;
+    // sixWrapper.position.y = 0.085;
+    sixWrapper.position.y = 0.108;
+
     sixWrapper.rotateX(-math.pi / 2);
     threeJs.scene.add(sixWrapper);
     sixWrapper.add(AxesHelper(0.1));
@@ -954,7 +950,7 @@ class FlutterGameState extends State<ArmPage> {
       // }
       orbitControle.enabled = !event.value;
 
-      const double maxRange = 0.7; // 机械臂最大臂展
+      const double maxRange = 0.455; // 机械臂最大臂展 0.165 + 0.182 + 0.108;
       final center = three.Vector3(0, 0, 0);
       final obj = nodeCtrol.object;
       if (obj == null) return;
@@ -1026,13 +1022,11 @@ class FlutterGameState extends State<ArmPage> {
       // wireframe: false // 实体，不是线框
     });
     var fkCube = three.Mesh(fkGeo, fkMaterial);
-
-    ///
     zeroWrapper.add(fkCube);
 
     /// 逆解
-    // final fkR = KmPieper.fk([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
-    final fkR = KmPieperUser.fk([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
+    final fkR = KmPieper.fk([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
+    // final fkR = KmPieperUser.fk([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
     print('fkr: ${[0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}');
 
     List<double> curJointsRad = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0].map((item) {
@@ -1071,7 +1065,12 @@ class FlutterGameState extends State<ArmPage> {
     //   currentDq,
     //   currentDdq,
     // );
-    List<double> jointTorques = computeRNEA(currentQ, currentDq, currentDdq);
+    // List<double> jointTorques = computeRNEA(currentQ, currentDq, currentDdq);
+    List<double> jointTorques = robotRNEA.computeDynamics(
+      currentQ,
+      currentDq,
+      currentDdq,
+    );
     print(
       "---关节 1-6 理论力矩: ${jointTorques.map((e) {
         return double.parse(e.toStringAsFixed(4));
@@ -1110,7 +1109,8 @@ class FlutterGameState extends State<ArmPage> {
         fiveWrapper.rotation.z = -(jointsCubit.state.joint5 * math.pi) / 180;
         sixWrapper.rotation.z = (jointsCubit.state.joint6 * math.pi) / 180;
 
-        final fkResult = KmPieperUser.fk([
+        // final fkResult = KmPieperUser.fk([
+        final fkResult = KmPieper.fk([
           jointsCubit.state.joint1,
           -jointsCubit.state.joint2,
           -jointsCubit.state.joint3,
@@ -1158,12 +1158,17 @@ class FlutterGameState extends State<ArmPage> {
         //   currentDq,
         //   currentDdq,
         // );
-        List<double> jointTorques = computeRNEA(
+        // List<double> jointTorques = computeRNEA(
+        //   currentQ,
+        //   currentDq,
+        //   currentDdq,
+        // );
+
+        List<double> jointTorques = robotRNEA.computeDynamics(
           currentQ,
           currentDq,
           currentDdq,
         );
-
         motorStateCubit.setTs(jointTorques);
 
         // KmPieper.ik(threeMat2mat(fkCube.matrix));
@@ -1228,7 +1233,6 @@ class FlutterGameState extends State<ArmPage> {
     three.BufferGeometry geometry = three.BufferGeometry();
     geometry.setAttribute(
       three.Attribute.position,
-      // three.Float32BufferAttribute(three.Float32Array(ARC_SEGMENTS * 3), 3),
       three.Float32BufferAttribute(three.Float32Array(ARC_SEGMENTS * 3), 3),
     );
 
@@ -1243,7 +1247,6 @@ class FlutterGameState extends State<ArmPage> {
     );
     line.castShadow = true;
     splineObjs.add(SplineObj(curve: curve, line: line));
-    // wrapper.add(splineObjs[0].line);
 
     three.CatmullRomCurve3 curvecCntripetal = three.CatmullRomCurve3(
       points: nodesSpline,
@@ -1258,7 +1261,6 @@ class FlutterGameState extends State<ArmPage> {
     );
     lineCentripetal.castShadow = true;
     splineObjs.add(SplineObj(curve: curvecCntripetal, line: lineCentripetal));
-    // wrapper.add(splineObjs[1].line);
 
     three.CatmullRomCurve3 curveChordal = three.CatmullRomCurve3(
       points: nodesSpline,
@@ -1273,7 +1275,6 @@ class FlutterGameState extends State<ArmPage> {
     );
     lineChordal.castShadow = true;
     splineObjs.add(SplineObj(curve: curveChordal, line: lineChordal));
-    // wrapper.add(splineObjs[2].line);
 
     for (int i = 0; i < splineObjs.length; i++) {
       wrapper.add(splineObjs[i].line);
@@ -1307,7 +1308,9 @@ class FlutterGameState extends State<ArmPage> {
   void initMesh() {}
 
   addGltfAsset(name, type) async {
-    three.GLTFLoader loader = three.GLTFLoader(flipY: true).setPath('assets/');
+    three.GLTFLoader loader = three.GLTFLoader(
+      flipY: true,
+    ).setPath('assets/link_small/');
     final gltf = await loader.fromAsset(name);
     threeJs.scene.add(gltf!.scene);
     initGLTF(gltf, type);
@@ -1332,17 +1335,18 @@ class FlutterGameState extends State<ArmPage> {
         math.pi / 180 * 90,
         math.pi / 180 * 0,
       );
-      gltf.scene.translateY(-0.067);
+      gltf.scene.translateY(-0.065);
     } else if (type == 'four') {
       gltf.scene.rotateZ(math.pi);
       gltf.scene.rotateY(math.pi / 2);
-      gltf.scene.translateY(-0.08);
+      gltf.scene.translateY(-0.065);
     } else if (type == 'five') {
       gltf.scene.rotateX(math.pi / 180 * 90);
       gltf.scene.rotateY(math.pi / 180 * 90);
-      gltf.scene.translateY(-0.044);
+      gltf.scene.translateY(-0.047);
     } else if (type == 'six') {
       gltf.scene.rotateX(math.pi / 180 * 90);
+      // gltf.scene.translateY(0.002);
       gltf.scene.translateY(-0.022);
     }
   }
