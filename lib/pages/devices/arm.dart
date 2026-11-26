@@ -16,7 +16,7 @@ import 'package:robotic_arm_app/cubit/joints_cubit.dart';
 import 'package:robotic_arm_app/cubit/motor_state_cubit.dart';
 import 'package:robotic_arm_app/cubit/ik_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:three_js_objects/three_js_objects.dart';
+// import 'package:three_js_objects/three_js_objects.dart';
 import 'package:three_js_transform_controls/three_js_transform_controls.dart';
 import 'package:vector_math/vector_math_64.dart' as vector_math;
 import 'dart:typed_data';
@@ -290,8 +290,8 @@ class FlutterGameState extends State<ArmPage> {
     threeJs.camera = three.PerspectiveCamera(
       70,
       threeJs.width / threeJs.height,
-      0.1,
-      30,
+      0.001,
+      20,
     );
     threeJs.camera.position.setValues(1.6, 0.5, 0);
     threeJs.scene = three.Scene();
@@ -304,24 +304,24 @@ class FlutterGameState extends State<ArmPage> {
     final axesHelper = AxesHelper(1);
     threeJs.scene.add(axesHelper);
 
-    // 创建 Sky 对象
-    final sky = Sky.create();
-    // 设置天空的缩放比例
-    sky.scale.setScalar(45000);
-    // 将 Sky 添加到场景中
-    threeJs.scene.add(sky);
-    // 配置天空的属性
-    final uniforms = sky.material!.uniforms;
+    // // 创建 Sky 对象
+    // final sky = Sky.create();
+    // // 设置天空的缩放比例
+    // sky.scale.setScalar(45000);
+    // // 将 Sky 添加到场景中
+    // threeJs.scene.add(sky);
+    // // 配置天空的属性
+    // final uniforms = sky.material!.uniforms;
 
-    // 设置大气参数
-    uniforms['turbidity']['value'] = 10.0; // 浑浊度
-    uniforms['rayleigh']['value'] = 2.0; // 瑞利散射系数
-    uniforms['mieCoefficient']['value'] = 0.005; // 米散射系数
-    uniforms['mieDirectionalG']['value'] = 0.8; // 米散射方向性
+    // // 设置大气参数
+    // uniforms['turbidity']['value'] = 10.0; // 浑浊度
+    // uniforms['rayleigh']['value'] = 2.0; // 瑞利散射系数
+    // uniforms['mieCoefficient']['value'] = 0.005; // 米散射系数
+    // uniforms['mieDirectionalG']['value'] = 0.8; // 米散射方向性
 
-    // 设置太阳的位置
-    final sunPosition = three.Vector3(100, 10, -50);
-    uniforms['sunPosition']['value'] = sunPosition;
+    // // 设置太阳的位置
+    // final sunPosition = three.Vector3(100, 10, -50);
+    // uniforms['sunPosition']['value'] = sunPosition;
 
     // final geometry = three.PlaneGeometry(100, 100); // 创建一个 1000x1000 的平面
     // final options = WaterOptions(
@@ -339,7 +339,11 @@ class FlutterGameState extends State<ArmPage> {
     directionalLight.position.setValues(100, 10, -50);
     threeJs.scene.add(directionalLight);
 
-    final ambientLight = three.AmbientLight(0xffffff, 0.8);
+    final directionalLight1 = three.DirectionalLight(0xffffff, 0.5);
+    directionalLight1.position.setValues(-100, -10, 50);
+    threeJs.scene.add(directionalLight1);
+
+    final ambientLight = three.AmbientLight(0xffffff, 0.6);
     threeJs.scene.add(ambientLight);
 
     // final pointLight = three.PointLight(0xffffff, 0.5, 0, 0);
@@ -414,6 +418,17 @@ class FlutterGameState extends State<ArmPage> {
     threeJs.scene.add(sixWrapper);
     sixWrapper.add(AxesHelper(0.1));
     var six = await addGltfAsset('link_6.glb', 'six');
+
+    final sphere = three.SphereGeometry(0.347);
+    final sphereMaterial = three.MeshBasicMaterial({
+      three.MaterialProperty.color: 0xffffff,
+      three.MaterialProperty.transparent: true, // 必须开启！否则不生效
+      three.MaterialProperty.opacity: 0.2, // 半透明
+      three.MaterialProperty.depthWrite: false,
+    });
+    final reachableSphere = three.Mesh(sphere, sphereMaterial);
+    threeJs.scene.add(reachableSphere);
+    reachableSphere.position = three.Vector3(0, 0.107, 0);
 
     // 类似web的requestAniamtionFrame
     threeJs.addAnimationEvent((dt) {
@@ -501,6 +516,7 @@ class FlutterGameState extends State<ArmPage> {
                 positions: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
                 time: 0,
               );
+              print('---逆解无解---');
               return;
             }
             // print("allSolutions");
@@ -892,18 +908,18 @@ class FlutterGameState extends State<ArmPage> {
     });
 
     // 圆形平面
-    final planeGeo = three.CircleGeometry(radius: 0.8, segments: 64);
-    planeGeo.rotateX(-math.pi / 2);
-    final planeMat = three.MeshBasicMaterial({
-      three.MaterialProperty.color: 0xaaaaaa, // 灰色地面
-      three.MaterialProperty.transparent: true, // 必须开启！否则不生效
-      three.MaterialProperty.opacity: 0.5, // 半透明
-      three.MaterialProperty.depthWrite: false,
-    });
-    final plane = three.Mesh(planeGeo, planeMat);
-    plane.position.y = -0.1; // 高度
-    plane.receiveShadow = true;
-    threeJs.scene.add(plane);
+    // final planeGeo = three.CircleGeometry(radius: 0.8, segments: 64);
+    // planeGeo.rotateX(-math.pi / 2);
+    // final planeMat = three.MeshBasicMaterial({
+    //   three.MaterialProperty.color: 0xaaaaaa, // 灰色地面
+    //   three.MaterialProperty.transparent: true, // 必须开启！否则不生效
+    //   three.MaterialProperty.opacity: 0.5, // 半透明
+    //   three.MaterialProperty.depthWrite: false,
+    // });
+    // final plane = three.Mesh(planeGeo, planeMat);
+    // plane.position.y = -0.0; // 高度
+    // plane.receiveShadow = true;
+    // threeJs.scene.add(plane);
 
     /// 添加网格
     // final grid = GridHelper(1.6, 16, 0xfff, 0xfff);
@@ -921,7 +937,8 @@ class FlutterGameState extends State<ArmPage> {
       three.Color.fromHex64(0x444444),
       three.Color.fromHex64(0x888888),
     );
-    polarGrid.position.y = -0.1 + 0.000001;
+    // polarGrid.position.y = -0.1 + 0.000001;
+    polarGrid.position.y = -0.0 + 0.000001;
     // 如果你想让它平铺在地板上（XZ平面）
     polarGrid.rotation.x = 0; // 默认就是平铺的，除非你的坐标系是 Y-up 且需要翻转
     // polarGrid
@@ -950,8 +967,8 @@ class FlutterGameState extends State<ArmPage> {
       // }
       orbitControle.enabled = !event.value;
 
-      const double maxRange = 0.455; // 机械臂最大臂展 0.165 + 0.182 + 0.108;
-      final center = three.Vector3(0, 0, 0);
+      const double maxRange = 0.347; // a2 = 0.165;d4 = 0.182;
+      final center = three.Vector3(0, 0, 0.107); // double d1 = 0.107;
       final obj = nodeCtrol.object;
       if (obj == null) return;
 
@@ -1022,7 +1039,7 @@ class FlutterGameState extends State<ArmPage> {
       // wireframe: false // 实体，不是线框
     });
     var fkCube = three.Mesh(fkGeo, fkMaterial);
-    zeroWrapper.add(fkCube);
+    // zeroWrapper.add(fkCube);
 
     /// 逆解
     final fkR = KmPieper.fk([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);

@@ -8,7 +8,7 @@ import 'package:robotic_arm_app/pages/devices/motor/motorLogCubit.dart';
 import 'package:robotic_arm_app/cubit/joints_cubit.dart';
 import 'package:robotic_arm_app/cubit/motor_state_cubit.dart';
 import 'dart:math' as math;
-import 'package:robotic_arm_app/utils/RNEA.dart';
+// import 'package:robotic_arm_app/utils/RNEA.dart';
 
 // 未打开蓝牙，已打开蓝牙， 未知蓝牙（ios的未授权状态）， 未扫描， 扫描中， 扫描完成， 未连接，连接中，已连接
 enum BleStatus {
@@ -312,40 +312,36 @@ class BleCubit extends Cubit<BleState> {
               );
             }
 
-            _motorStateCubit?.setQs(dataList.sublist(1, 7));
+            // 发送指令： 获取六个电机状态：暂时约定为 int 10
+            that.sendSingleCmd([10], parseMsg: '获取电机角度值');
 
-            List<double> currentQ = dataList.sublist(1, 7);
-            currentQ[1] = currentQ[1] + math.pi / 2;
-            currentQ[2] = currentQ[2] - math.pi / 2;
+            // _motorStateCubit?.setQs(dataList.sublist(1, 7));
 
-            // final solver = ArmDynamicsSolver();
+            // List<double> currentQ = dataList.sublist(1, 7);
+            // currentQ[1] = currentQ[1] + math.pi / 2;
+            // currentQ[2] = currentQ[2] - math.pi / 2;
 
-            // List<double> jointTorques = solver.computeTorques(
+            // List<double> jointTorques = computeRNEA(
             //   currentQ,
             //   List.filled(6, 0.0),
             //   List.filled(6, 0.0),
             // );
-            List<double> jointTorques = computeRNEA(
-              currentQ,
-              List.filled(6, 0.0),
-              List.filled(6, 0.0),
-            );
 
-            /// 将得到的力矩保留三位小数
-            jointTorques = jointTorques
-                .map((e) => double.parse(e.toStringAsFixed(3)))
-                .toList();
+            // /// 将得到的力矩保留三位小数
+            // jointTorques = jointTorques
+            //     .map((e) => double.parse(e.toStringAsFixed(3)))
+            //     .toList();
 
-            print('---ble_cubit: 计算得到的力矩: ${jointTorques.toString()}');
+            // print('---ble_cubit: 计算得到的力矩: ${jointTorques.toString()}');
 
-            // that.sendMsg([3, ...jointTorques]);
-            List<double> message = [3.0, ...jointTorques];
-            //接受的是double数组，将其转为unit8List
-            Float32List floatList = Float32List.fromList(message);
-            // 转换为字节数组
-            Uint8List byteList = floatList.buffer.asUint8List();
-            // print('---发送帧$byteList');
-            that.sendSingleCmd(byteList, parseMsg: message.toString());
+            // // that.sendMsg([3, ...jointTorques]);
+            // List<double> message = [3.0, ...jointTorques];
+            // //接受的是double数组，将其转为unit8List
+            // Float32List floatList = Float32List.fromList(message);
+            // // 转换为字节数组
+            // Uint8List byteList = floatList.buffer.asUint8List();
+            // // print('---发送帧$byteList');
+            // that.sendSingleCmd(byteList, parseMsg: message.toString());
           }
         }
 
@@ -480,7 +476,7 @@ class BleCubit extends Cubit<BleState> {
     }
   }
 
-  /// 通过蓝牙直接发送点击指令
+  /// 通过蓝牙直接发送电机指令
   sendSingleCmd(List<int> cmd, {String parseMsg = ''}) async {
     if (state.characteristic != null) {
       await state.characteristic!.write(cmd, withoutResponse: false);

@@ -132,7 +132,7 @@ class ProfilePage extends StatelessWidget {
             ),
             ListTile(
               leading: Icon(Icons.logout),
-              title: Text('力矩模式 t'),
+              title: Text('MIT零重力模式 t'),
               onTap: () {
                 // // for (int i = 21; i < 21 + 6; i++) {
                 // //   /// 设置runmode
@@ -153,21 +153,23 @@ class ProfilePage extends StatelessWidget {
                 //   'iq_ref': 0.5,
                 // });
                 // bleCubit.sendSingleCmd(iqcmd);
+
+                // 告诉单片机启用零重力模式
                 bleCubit.sendSingleCmd([0x3]);
 
-                Future.delayed(Duration(seconds: 3), () {
-                  List<double> message = [3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
-                  //接受的是double数组，将其转为unit8List
-                  Float32List floatList = Float32List.fromList(message);
-                  // 转换为字节数组
-                  Uint8List byteList = floatList.buffer.asUint8List();
-                  // print('---发送帧$byteList');
-                  bleCubit.sendSingleCmd(
-                    byteList,
-                    parseMsg: message.toString(),
-                  );
-                  // motorLogCubit.addLog(cmd: message, role: "S");
-                });
+                // Future.delayed(Duration(seconds: 3), () {
+                //   List<double> message = [3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+                //   //接受的是double数组，将其转为unit8List
+                //   Float32List floatList = Float32List.fromList(message);
+                //   // 转换为字节数组
+                //   Uint8List byteList = floatList.buffer.asUint8List();
+                //   // print('---发送帧$byteList');
+                //   bleCubit.sendSingleCmd(
+                //     byteList,
+                //     parseMsg: message.toString(),
+                //   );
+                //   // motorLogCubit.addLog(cmd: message, role: "S");
+                // });
               },
             ),
           ],
